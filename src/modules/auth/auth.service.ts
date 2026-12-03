@@ -18,7 +18,7 @@ export interface UserRow {
 
 export async function findUserByEmail(email: string): Promise<UserRow | null> {
   return queryOne<UserRow>(
-    'SELECT id, name, email, password, role, created_at, updated_at FROM users WHERE email = $1',
+    'SELECT id, name, email, password, role, created_at, updated_at FROM users WHERE LOWER(email) = LOWER($1)',
     [email]
   );
 }
@@ -33,7 +33,7 @@ export async function createUser(
   
   const result = await queryOne<Omit<UserRow, 'password'>>(
     `INSERT INTO users (name, email, password, role)
-     VALUES ($1, $2, $3, $4)
+     VALUES ($1, LOWER($2), $3, $4)
      RETURNING id, name, email, role, created_at, updated_at`,
     [name, email, passwordHash, role]
   );

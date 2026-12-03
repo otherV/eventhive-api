@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const twoDecimals = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-9;
+
 export const createEventSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255),
   description: z.string().min(1, 'Description is required'),
@@ -7,7 +9,7 @@ export const createEventSchema = z.object({
   date: z.string().datetime({ offset: true }),
   location: z.string().min(1, 'Location is required').max(255),
   total_seats: z.number().int().positive('Total seats must be a positive integer'),
-  price: z.number().nonnegative('Price must be non-negative').refine(val => val * 100 % 1 === 0, 'Price must have at most 2 decimal places'),
+  price: z.number().nonnegative('Price must be non-negative').refine(twoDecimals, 'Price must have at most 2 decimal places'),
 });
 
 export const updateEventSchema = z.object({
@@ -17,7 +19,7 @@ export const updateEventSchema = z.object({
   date: z.string().datetime({ offset: true }).optional(),
   location: z.string().min(1, 'Location is required').max(255).optional(),
   total_seats: z.number().int().positive('Total seats must be a positive integer').optional(),
-  price: z.number().nonnegative('Price must be non-negative').refine(val => val * 100 % 1 === 0, 'Price must have at most 2 decimal places').optional(),
+  price: z.number().nonnegative('Price must be non-negative').refine(twoDecimals, 'Price must have at most 2 decimal places').optional(),
 }).refine(data => Object.keys(data).length > 0, {
   message: 'At least one field is required for update',
 });

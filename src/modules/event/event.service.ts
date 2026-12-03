@@ -71,11 +71,11 @@ export async function findEventWithOrganizer(id: number): Promise<(EventRow & { 
 
 export async function listEvents(search?: string): Promise<EventRow[]> {
   if (search) {
-    const term = `%${search.trim()}%`;
+    const term = `%${search.trim().replace(/[%_]/g, '\\$&')}%`;
     return query<EventRow>(
       `SELECT id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at
        FROM events
-       WHERE title ILIKE $1 OR description ILIKE $1
+       WHERE title ILIKE $1 ESCAPE '\\' OR description ILIKE $1 ESCAPE '\\'
        ORDER BY created_at DESC`,
       [term]
     );
