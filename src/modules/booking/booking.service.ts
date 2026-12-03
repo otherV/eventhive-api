@@ -88,15 +88,13 @@ export async function createBooking(
       throw AppError.badRequest('Insufficient available seats for this event');
     }
     
-    // Calculate total_price in JavaScript to avoid parameter type conflict
-    const totalPrice = (parseFloat(event.price) * ticketsBooked).toFixed(2);
-    
+    // Calculate total_price in SQL to avoid rounding drift
     const bookingResult = await txQuery<BookingRow>(
       client,
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
-       VALUES ($1, $2, $3, $4)
+       SELECT id, $2, $3, price * $4::numeric FROM events WHERE id = $1
        RETURNING id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at`,
-      [eventId, attendeeId, ticketsBooked, totalPrice]
+      [eventId, attendeeId, ticketsBooked, ticketsBooked]
     );
     const result = bookingResult[0];
     

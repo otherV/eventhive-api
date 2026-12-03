@@ -8,6 +8,11 @@ import {
 } from './event.service.js';
 import { AppError } from '../../utils/AppError.js';
 
+function parseId(id: string | string[] | undefined): number {
+  const idStr = Array.isArray(id) ? id[0] : id;
+  return parseInt(idStr || '', 10);
+}
+
 export async function createEventController(req: Request, res: Response, next: NextFunction) {
   try {
     const data = req.body;
@@ -27,7 +32,7 @@ export async function createEventController(req: Request, res: Response, next: N
 
 export async function listEventsController(req: Request, res: Response, next: NextFunction) {
   try {
-    const search = req.query.search as string | undefined;
+    const search = (res.locals.validatedQuery as any)?.search as string | undefined;
     const events = await listEvents(search);
     
     return res.status(200).json({
@@ -43,7 +48,7 @@ export async function listEventsController(req: Request, res: Response, next: Ne
 export async function getEventController(req: Request, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
-    const event = await findEventWithOrganizer(parseInt(id, 10));
+    const event = await findEventWithOrganizer(parseId(id));
     
     if (!event) {
       throw AppError.notFound('Event not found');
@@ -65,7 +70,7 @@ export async function updateEventController(req: Request, res: Response, next: N
     const data = req.body;
     const organizerId = req.user!.id;
     
-    const event = await updateEvent(parseInt(id, 10), organizerId, data);
+    const event = await updateEvent(parseId(id), organizerId, data);
     
     return res.status(200).json({
       success: true,
@@ -82,7 +87,7 @@ export async function deleteEventController(req: Request, res: Response, next: N
     const { id } = req.params;
     const organizerId = req.user!.id;
     
-    await deleteEvent(parseInt(id, 10), organizerId);
+    await deleteEvent(parseId(id), organizerId);
     
     return res.status(200).json({
       success: true,

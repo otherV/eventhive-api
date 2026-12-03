@@ -6,6 +6,11 @@ import {
 } from './booking.service.js';
 import { AppError } from '../../utils/AppError.js';
 
+function parseId(id: string | string[] | undefined): number {
+  const idStr = Array.isArray(id) ? id[0] : id;
+  return parseInt(idStr || '', 10);
+}
+
 export async function createBookingController(req: Request, res: Response, next: NextFunction) {
   try {
     const data = req.body;
@@ -58,7 +63,7 @@ export async function cancelBookingController(req: Request, res: Response, next:
     const { id } = req.params;
     const attendeeId = req.user!.id;
     
-    const booking = await cancelBooking(parseInt(id, 10), attendeeId);
+    const booking = await cancelBooking(parseId(id), attendeeId);
     
     return res.status(200).json({
       success: true,
