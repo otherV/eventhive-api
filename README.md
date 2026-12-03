@@ -4,7 +4,7 @@ A scalable, modular backend platform for managing community events, ticket reser
 
 ## 🚀 Live Deployment
 
-**TODO: Add deployment URL after deploying to Vercel/Render**
+https://eventhive-api-teal.vercel.app
 
 ## 📋 Features
 
@@ -36,7 +36,7 @@ A scalable, modular backend platform for managing community events, ticket reser
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/eventhive-api.git
+git clone https://github.com/otherV/eventhive-api.git
 cd eventhive-api
 
 # Install dependencies
@@ -193,7 +193,7 @@ POST /auth/login
   "success": true,
   "message": "Login successful",
   "data": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "token": "eyJhbG...VCJ9...",
     "user": {
       "id": 1,
       "name": "Sarah Connor",
