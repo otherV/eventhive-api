@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { AppError } from './utils/AppError.js';
 import { authRouter } from './modules/auth/auth.route.js';
 import { eventRouter } from './modules/event/event.route.js';
 import { bookingRouter } from './modules/booking/booking.route.js';
@@ -21,9 +22,7 @@ app.use('/api/v1/bookings', bookingRouter);
 
 // 404 handler for unknown routes
 app.use((_req: Request, _res: Response, next: NextFunction) => {
-  const error = new Error('Route not found') as Error & { statusCode?: number };
-  error.statusCode = 404;
-  next(error);
+  next(AppError.notFound('Route not found'));
 });
 
 // Centralized error handling
