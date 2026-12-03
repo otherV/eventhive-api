@@ -6,7 +6,8 @@
     "start": "node dist/server.js",
     "dev": "tsx watch ./src/server.ts",
     "build": "tsup",
-    "db:init": "tsx src/config/init-db.ts"
+    "db:init": "tsx src/config/init-db.ts",
+    "test:smoke": "tsx scripts/smoke-test.ts"
   },
   "dependencies": {
     "express": "^5.0.0",
