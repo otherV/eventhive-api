@@ -1,15 +1,21 @@
 import { Router } from 'express';
+import { authenticate } from '../../middleware/auth.middleware.js';
+import { validate } from '../../middleware/validate.middleware.js';
+import { 
+  createBookingSchema, 
+  cancelBookingSchema 
+} from './booking.validation.js';
+import { 
+  createBookingController, 
+  listBookingsController, 
+  cancelBookingController 
+} from './booking.controller.js';
 
 export const bookingRouter = Router();
 
-bookingRouter.post('/', (_req, res) => {
-  res.status(501).json({ success: false, message: 'Not implemented' });
-});
+// All booking routes require authentication
+bookingRouter.use(authenticate);
 
-bookingRouter.get('/', (_req, res) => {
-  res.status(501).json({ success: false, message: 'Not implemented' });
-});
-
-bookingRouter.patch('/:id/cancel', (_req, res) => {
-  res.status(501).json({ success: false, message: 'Not implemented' });
-});
+bookingRouter.post('/', validate(createBookingSchema), createBookingController);
+bookingRouter.get('/', listBookingsController);
+bookingRouter.patch('/:id/cancel', validate(cancelBookingSchema), cancelBookingController);
