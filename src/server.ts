@@ -1,0 +1,12 @@
+import { app } from './app.js';
+import { env } from './config/env.js';
+
+const PORT = env.PORT;
+
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+export default app;
