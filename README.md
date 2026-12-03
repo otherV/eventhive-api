@@ -516,14 +516,11 @@ src/
 
 ## 🎥 Interview Video
 
-**TODO: Add Google Drive/YouTube link after recording**
+https://drive.google.com/file/d/1edOeoR3QyTwDviZkUy64Hq2EKIGt_cHm/view?usp=sharing
 
 Answered questions:
-1. JWT Authentication Flow
-2. Role-Based Authorization
 3. SQL Injection & Parameterized Queries
 4. Database Connection Pooling
-5. Centralized Error Handling
 
 ---
 
