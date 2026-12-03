@@ -1,11 +1,9 @@
 import { Router } from 'express';
+import { validate } from '../../middleware/validate.middleware.js';
+import { signupSchema, loginSchema } from './auth.validation.js';
+import { signup, login } from './auth.controller.js';
 
 export const authRouter = Router();
 
-authRouter.post('/signup', (_req, res) => {
-  res.status(501).json({ success: false, message: 'Not implemented' });
-});
-
-authRouter.post('/login', (_req, res) => {
-  res.status(501).json({ success: false, message: 'Not implemented' });
-});
+authRouter.post('/signup', validate(signupSchema), signup);
+authRouter.post('/login', validate(loginSchema), login);
