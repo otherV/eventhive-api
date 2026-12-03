@@ -21,7 +21,9 @@ export const eventRouter = Router();
 eventRouter.get('/', validate({ query: listEventsQuerySchema }), listEventsController);
 eventRouter.get('/:id', validate({ params: eventIdParamSchema }), getEventController);
 
-// Protected routes (organizer only)
+// Protected routes
+// Create event - organizer only (check role before since no event to look up)
 eventRouter.post('/', authenticate, authorize('organizer'), validate({ body: createEventSchema }), createEventController);
-eventRouter.patch('/:id', authenticate, authorize('organizer'), validate({ body: updateEventSchema, params: eventIdParamSchema }), updateEventController);
-eventRouter.delete('/:id', authenticate, authorize('organizer'), validate({ params: eventIdParamSchema }), deleteEventController);
+// Update/Delete - check ownership in service after event lookup (404 first, then 403)
+eventRouter.patch('/:id', authenticate, validate({ body: updateEventSchema, params: eventIdParamSchema }), updateEventController);
+eventRouter.delete('/:id', authenticate, validate({ params: eventIdParamSchema }), deleteEventController);
