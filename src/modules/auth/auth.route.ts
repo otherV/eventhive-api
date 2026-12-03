@@ -5,5 +5,5 @@ import { signup, login } from './auth.controller.js';
 
 export const authRouter = Router();
 
-authRouter.post('/signup', validate(signupSchema), signup);
-authRouter.post('/login', validate(loginSchema), login);
+authRouter.post('/signup', validate({ body: signupSchema }), signup);
+authRouter.post('/login', validate({ body: loginSchema }), login);

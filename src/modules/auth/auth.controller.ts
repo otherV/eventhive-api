@@ -1,11 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
-import { signupSchema, loginSchema } from './auth.validation.js';
 import { findUserByEmail, createUser, verifyPassword, generateToken } from './auth.service.js';
 import { AppError } from '../../utils/AppError.js';
 
 export async function signup(req: Request, res: Response, next: NextFunction) {
   try {
-    const data = res.locals.validated.body;
+    const data = req.body;
     
     const existingUser = await findUserByEmail(data.email);
     if (existingUser) {
@@ -26,7 +25,7 @@ export async function signup(req: Request, res: Response, next: NextFunction) {
 
 export async function login(req: Request, res: Response, next: NextFunction) {
   try {
-    const data = res.locals.validated.body;
+    const data = req.body;
     
     const user = await findUserByEmail(data.email);
     if (!user) {

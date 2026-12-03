@@ -4,8 +4,8 @@ import { validate } from '../../middleware/validate.middleware.js';
 import { 
   createEventSchema, 
   updateEventSchema, 
-  getEventSchema, 
-  listEventsSchema 
+  eventIdParamSchema, 
+  listEventsQuerySchema 
 } from './event.validation.js';
 import { 
   createEventController, 
@@ -18,10 +18,10 @@ import {
 export const eventRouter = Router();
 
 // Public routes
-eventRouter.get('/', validate(listEventsSchema), listEventsController);
-eventRouter.get('/:id', validate(getEventSchema), getEventController);
+eventRouter.get('/', validate({ query: listEventsQuerySchema }), listEventsController);
+eventRouter.get('/:id', validate({ params: eventIdParamSchema }), getEventController);
 
 // Protected routes (organizer only)
-eventRouter.post('/', authenticate, authorize('organizer'), validate(createEventSchema), createEventController);
-eventRouter.patch('/:id', authenticate, authorize('organizer'), validate(updateEventSchema), updateEventController);
-eventRouter.delete('/:id', authenticate, authorize('organizer'), validate(getEventSchema), deleteEventController);
+eventRouter.post('/', authenticate, authorize('organizer'), validate({ body: createEventSchema }), createEventController);
+eventRouter.patch('/:id', authenticate, authorize('organizer'), validate({ body: updateEventSchema, params: eventIdParamSchema }), updateEventController);
+eventRouter.delete('/:id', authenticate, authorize('organizer'), validate({ params: eventIdParamSchema }), deleteEventController);

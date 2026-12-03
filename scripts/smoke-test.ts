@@ -3,12 +3,15 @@
 // Run with: npx tsx scripts/smoke-test.ts
 
 import { pool, closePool } from '../src/config/db.js';
+import dotenv from 'dotenv';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
+dotenv.config();
+
 const BASE_URL = 'http://localhost:5000';
-const JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
-const JWT_EXPIRES_IN = '7d';
+const JWT_SECRET = process.env.JWT_SECRET!;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 interface TestResult {
   name: string;

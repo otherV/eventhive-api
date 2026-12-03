@@ -1,4 +1,4 @@
-import { pool, withTransaction, query, queryOne } from '../../config/db.js';
+import { pool, withTransaction, query, queryOne, txQuery, txQueryOne } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
 
 export interface EventRow {
@@ -129,7 +129,8 @@ export async function updateEvent(
 ): Promise<EventRow> {
   return withTransaction(async (client) => {
     // Lock the event row
-    const event = await client.queryOne<EventRow>(
+    const event = await txQueryOne<EventRow>(
+      client,
       `SELECT id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at
        FROM events WHERE id = $1 FOR UPDATE`,
       [eventId]
@@ -144,7 +145,8 @@ export async function updateEvent(
     }
     
     // Count confirmed tickets sold
-    const soldResult = await client.queryOne<{ sold: number }>(
+    const soldResult = await txQueryOne<{ sold: number }>(
+      client,
       `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
        FROM bookings
        WHERE event_id = $1 AND status = 'confirmed'`,
@@ -180,7 +182,7 @@ export async function updateEvent(
     
     const sql = `UPDATE events SET ${sets.join(', ')} WHERE id = $${values.length} RETURNING *`;
     
-    const result = await client.queryOne<EventRow>(sql, values);
+    const result = await txQueryOne<EventRow>(client, sql, values);
     if (!result) {
       throw AppError.internal('Failed to update event');
     }
@@ -192,7 +194,8 @@ export async function updateEvent(
 export async function deleteEvent(eventId: number, organizerId: number): Promise<void> {
   return withTransaction(async (client) => {
     // Check ownership
-    const event = await client.queryOne<{ id: number; organizer_id: number }>(
+    const event = await txQueryOne<{ id: number; organizer_id: number }>(
+      client,
       `SELECT id, organizer_id FROM events WHERE id = $1`,
       [eventId]
     );
@@ -206,7 +209,8 @@ export async function deleteEvent(eventId: number, organizerId: number): Promise
     }
     
     // Check for confirmed bookings
-    const confirmedBooking = await client.queryOne<{ id: number }>(
+    const confirmedBooking = await txQueryOne<{ id: number }>(
+      client,
       `SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1`,
       [eventId]
     );

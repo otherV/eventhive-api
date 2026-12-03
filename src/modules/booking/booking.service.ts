@@ -1,4 +1,4 @@
-import { pool, withTransaction, query, queryOne } from '../../config/db.js';
+import { pool, withTransaction, query, queryOne, txQuery, txQueryOne } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
 
 export interface BookingRow {
@@ -59,17 +59,18 @@ export async function createBooking(
 ): Promise<BookingRow> {
   return withTransaction(async (client) => {
     // Lock and read the event
-    const eventResult = await client.query<{ 
+    const eventResult = await txQuery<{ 
       id: number; 
       organizer_id: number; 
       date: Date; 
       available_seats: number; 
       price: string 
     }>(
+      client,
       `SELECT id, organizer_id, date, available_seats, price FROM events WHERE id = $1 FOR UPDATE`,
       [eventId]
     );
-    const event = eventResult.rows[0];
+    const event = eventResult[0];
     
     if (!event) {
       throw AppError.notFound('Event not found');
@@ -87,14 +88,17 @@ export async function createBooking(
       throw AppError.badRequest('Insufficient available seats for this event');
     }
     
-    // Calculate total_price in SQL using numeric
-    const bookingResult = await client.query<BookingRow>(
+    // Calculate total_price in JavaScript to avoid parameter type conflict
+    const totalPrice = (parseFloat(event.price) * ticketsBooked).toFixed(2);
+    
+    const bookingResult = await txQuery<BookingRow>(
+      client,
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
-       SELECT id, $2, $3, price * $3 FROM events WHERE id = $1
+       VALUES ($1, $2, $3, $4)
        RETURNING id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at`,
-      [eventId, attendeeId, ticketsBooked]
+      [eventId, attendeeId, ticketsBooked, totalPrice]
     );
-    const result = bookingResult.rows[0];
+    const result = bookingResult[0];
     
     if (!result) {
       throw AppError.internal('Failed to create booking');
@@ -116,14 +120,15 @@ export async function cancelBooking(
 ): Promise<BookingRow> {
   return withTransaction(async (client) => {
     // Lock booking and event
-    const bookingResult = await client.query<BookingWithEventRow>(
+    const bookingResult = await txQuery<BookingWithEventRow>(
+      client,
       `SELECT b.*, e.date as event_date
        FROM bookings b
        JOIN events e ON e.id = b.event_id
        WHERE b.id = $1 FOR UPDATE OF b, e`,
       [bookingId]
     );
-    const booking = bookingResult.rows[0];
+    const booking = bookingResult[0];
     
     if (!booking) {
       throw AppError.notFound('Booking not found');
@@ -142,11 +147,12 @@ export async function cancelBooking(
     }
     
     // Update booking status
-    const updateResult = await client.query<BookingRow>(
+    const updateResult = await txQuery<BookingRow>(
+      client,
       `UPDATE bookings SET status = 'cancelled', updated_at = NOW() WHERE id = $1 RETURNING *`,
       [bookingId]
     );
-    const result = updateResult.rows[0];
+    const result = updateResult[0];
     
     if (!result) {
       throw AppError.internal('Failed to cancel booking');

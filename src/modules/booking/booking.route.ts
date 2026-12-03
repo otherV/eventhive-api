@@ -3,7 +3,7 @@ import { authenticate } from '../../middleware/auth.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
 import { 
   createBookingSchema, 
-  cancelBookingSchema 
+  bookingIdParamSchema 
 } from './booking.validation.js';
 import { 
   createBookingController, 
@@ -16,6 +16,6 @@ export const bookingRouter = Router();
 // All booking routes require authentication
 bookingRouter.use(authenticate);
 
-bookingRouter.post('/', validate(createBookingSchema), createBookingController);
+bookingRouter.post('/', validate({ body: createBookingSchema }), createBookingController);
 bookingRouter.get('/', listBookingsController);
-bookingRouter.patch('/:id/cancel', validate(cancelBookingSchema), cancelBookingController);
+bookingRouter.patch('/:id/cancel', validate({ params: bookingIdParamSchema }), cancelBookingController);

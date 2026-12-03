@@ -2,18 +2,35 @@ import { z, ZodSchema } from 'zod';
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError.js';
 
-export function validate(schema: ZodSchema, source: 'body' | 'query' | 'params' = 'body') {
+export function validate(schemas: { body?: ZodSchema; query?: ZodSchema; params?: ZodSchema }) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req[source]);
-    if (!result.success) {
-      const errors = result.error.errors.map(e => ({
-        field: e.path.join('.'),
-        message: e.message,
-      }));
+    const errors: Array<{ field: string; message: string }> = [];
+    
+    if (schemas.body) {
+      const result = schemas.body.safeParse(req.body);
+      if (!result.success) {
+        errors.push(...result.error.errors.map(e => ({ field: e.path.join('.'), message: e.message })));
+      }
+    }
+    
+    if (schemas.query) {
+      const result = schemas.query.safeParse(req.query);
+      if (!result.success) {
+        errors.push(...result.error.errors.map(e => ({ field: e.path.join('.'), message: e.message })));
+      }
+    }
+    
+    if (schemas.params) {
+      const result = schemas.params.safeParse(req.params);
+      if (!result.success) {
+        errors.push(...result.error.errors.map(e => ({ field: e.path.join('.'), message: e.message })));
+      }
+    }
+    
+    if (errors.length > 0) {
       return next(AppError.badRequest('Validation Error', errors));
     }
-    // Store validated data in res.locals to avoid mutating req (Express 5)
-    res.locals.validated = result.data;
+    
     next();
   };
 }

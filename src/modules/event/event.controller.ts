@@ -10,7 +10,7 @@ import { AppError } from '../../utils/AppError.js';
 
 export async function createEventController(req: Request, res: Response, next: NextFunction) {
   try {
-    const data = res.locals.validated.body;
+    const data = req.body;
     const organizerId = req.user!.id;
     
     const event = await createEvent(organizerId, data);
@@ -27,7 +27,7 @@ export async function createEventController(req: Request, res: Response, next: N
 
 export async function listEventsController(req: Request, res: Response, next: NextFunction) {
   try {
-    const search = res.locals.validated.query?.search;
+    const search = req.query.search as string | undefined;
     const events = await listEvents(search);
     
     return res.status(200).json({
@@ -42,8 +42,8 @@ export async function listEventsController(req: Request, res: Response, next: Ne
 
 export async function getEventController(req: Request, res: Response, next: NextFunction) {
   try {
-    const { id } = res.locals.validated.params;
-    const event = await findEventWithOrganizer(id);
+    const { id } = req.params;
+    const event = await findEventWithOrganizer(parseInt(id, 10));
     
     if (!event) {
       throw AppError.notFound('Event not found');
@@ -61,11 +61,11 @@ export async function getEventController(req: Request, res: Response, next: Next
 
 export async function updateEventController(req: Request, res: Response, next: NextFunction) {
   try {
-    const { id } = res.locals.validated.params;
-    const data = res.locals.validated.body;
+    const { id } = req.params;
+    const data = req.body;
     const organizerId = req.user!.id;
     
-    const event = await updateEvent(id, organizerId, data);
+    const event = await updateEvent(parseInt(id, 10), organizerId, data);
     
     return res.status(200).json({
       success: true,
@@ -79,10 +79,10 @@ export async function updateEventController(req: Request, res: Response, next: N
 
 export async function deleteEventController(req: Request, res: Response, next: NextFunction) {
   try {
-    const { id } = res.locals.validated.params;
+    const { id } = req.params;
     const organizerId = req.user!.id;
     
-    await deleteEvent(id, organizerId);
+    await deleteEvent(parseInt(id, 10), organizerId);
     
     return res.status(200).json({
       success: true,

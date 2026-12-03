@@ -8,7 +8,7 @@ import { AppError } from '../../utils/AppError.js';
 
 export async function createBookingController(req: Request, res: Response, next: NextFunction) {
   try {
-    const data = res.locals.validated.body;
+    const data = req.body;
     const attendeeId = req.user!.id;
     
     const booking = await createBooking(attendeeId, data.event_id, data.tickets_booked);
@@ -55,10 +55,10 @@ export async function listBookingsController(req: Request, res: Response, next: 
 
 export async function cancelBookingController(req: Request, res: Response, next: NextFunction) {
   try {
-    const { id } = res.locals.validated.params;
+    const { id } = req.params;
     const attendeeId = req.user!.id;
     
-    const booking = await cancelBooking(id, attendeeId);
+    const booking = await cancelBooking(parseInt(id, 10), attendeeId);
     
     return res.status(200).json({
       success: true,
